@@ -10,13 +10,19 @@ import os
 
 INF = 1 << 62
 
+# The grader mounts the case at /input and the answers at /output; on the
+# process driver those mounts arrive as env vars instead, so read them with
+# the container paths as fallback.
+INPUT_DIR = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+
 
 def main():
-    in_files = [f for f in os.listdir("/input") if f.endswith(".in")]
+    in_files = [f for f in os.listdir(INPUT_DIR) if f.endswith(".in")]
     in_name = in_files[0]
     case_id = in_name[:-3]
 
-    with open("/input/" + in_name, "rb") as fh:
+    with open(INPUT_DIR + "/" + in_name, "rb") as fh:
         nums = list(map(int, fh.read().split()))
 
     n = nums[0]
@@ -89,8 +95,8 @@ def main():
             dist[x] = INF
         touched.clear()
 
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/" + case_id + ".out", "w") as fh:
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(OUTPUT_DIR + "/" + case_id + ".out", "w") as fh:
         fh.write("\n".join(map(str, answers)))
         fh.write("\n")
 
